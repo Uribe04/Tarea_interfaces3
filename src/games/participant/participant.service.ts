@@ -7,8 +7,6 @@ import { Session } from '../entities/session.entity';
 import { User } from '../../auth/entities/user.entity';
 import { CreateParticipantDto } from './dto/create-participant-dto';
 import { UpdateParticipantDto } from './dto/update-participant-dto';
-import { ReadParticipantDto } from './dto/read-participant-dto';
-import { DeleteParticipantDto } from './dto/delete-participant-dto';
 
 @Injectable()
 export class ParticipantService {
@@ -21,15 +19,15 @@ export class ParticipantService {
         private readonly userRepository: Repository<User>,
     ) {}
 
-    findAll(): Promise<ReadParticipantDto[]> {
+    findAll(): Promise<Participant[]> {
         return this.participantRepository.find({ relations: ['session', 'user'] });
     }
 
-    findById(id: number): Promise<ReadParticipantDto> {
+    findById(id: number): Promise<Participant> {
         return this.participantRepository.findOneOrFail({ where: { id }, relations: ['session', 'user'] });
     }
 
-    async create(createParticipantDto: CreateParticipantDto): Promise<ReadParticipantDto> {
+    async create(createParticipantDto: CreateParticipantDto): Promise<CreateParticipantDto> {
         const session = await this.sessionRepository.findOneBy({ id: createParticipantDto.sessionId });
         const user = await this.userRepository.findOneBy({ id: createParticipantDto.userId });
         if (!session || !user) {
@@ -43,7 +41,7 @@ export class ParticipantService {
         return this.participantRepository.save(newParticipant);
     }
 
-    async update(id: number, updateParticipantDto: UpdateParticipantDto): Promise<ReadParticipantDto> {
+    async update(id: number, updateParticipantDto: UpdateParticipantDto): Promise<CreateParticipantDto> {
         const participant = await this.findById(id);
         if (updateParticipantDto.sessionId) {
             const session = await this.sessionRepository.findOneBy({ id: updateParticipantDto.sessionId });
@@ -57,10 +55,5 @@ export class ParticipantService {
         }
         Object.assign(participant, updateParticipantDto);
         return this.participantRepository.save(participant);
-    }
-
-    async remove(id: number): Promise<DeleteParticipantDto> {
-        await this.participantRepository.delete(id);
-        return { id };
     }
 }

@@ -8,8 +8,6 @@ import { Permission } from '../entities/permission.entity';
 
 import { CreateRolePermissionDto } from './dto/create-role-permission-dto';
 import { UpdateRolePermissionDto } from './dto/update-role-permission-dto';
-import { ReadRolePermissionDto } from './dto/read-role-permission-dto';
-import { DeleteRolePermissionDto } from './dto/delete-role-permission-dto';
 
 @Injectable()
 export class RolePermissionService {
@@ -22,15 +20,15 @@ export class RolePermissionService {
         private readonly permissionRepository: Repository<Permission>,
     ) {}
 
-    findAll(): Promise<ReadRolePermissionDto[]> {
+    findAll(): Promise<RolePermission[]> {
         return this.rolePermissionRepository.find({ relations: ['role', 'permission'] });
     }
 
-    findById(id: number): Promise<ReadRolePermissionDto> {
+    findById(id: number): Promise<RolePermission> {
         return this.rolePermissionRepository.findOneOrFail({ where: { id }, relations: ['role', 'permission'] });
     }
 
-    async create(createRolePermissionDto: CreateRolePermissionDto): Promise<ReadRolePermissionDto> {
+    async create(createRolePermissionDto: CreateRolePermissionDto): Promise<RolePermission> {
         const role = await this.roleRepository.findOneBy({ id: createRolePermissionDto.roleId });
         const permission = await this.permissionRepository.findOneBy({ id: createRolePermissionDto.permissionId });
         if (!role || !permission) {
@@ -43,23 +41,20 @@ export class RolePermissionService {
         return this.rolePermissionRepository.save(newRolePermission);
     }
 
-    async update(id: number, updateRolePermissionDto: UpdateRolePermissionDto): Promise<ReadRolePermissionDto> {
+    async update(id: number, updateRolePermissionDto: UpdateRolePermissionDto): Promise<RolePermission> {
         const rolePermission = await this.findById(id);
-        if (updateRolePermissionDto.roleId) {
-            const role = await this.roleRepository.findOneBy({ id: updateRolePermissionDto.roleId });
+        if ((updateRolePermissionDto as any).roleId) {
+            const role = await this.roleRepository.findOneBy({ id: (updateRolePermissionDto as any).roleId });
             if (!role) throw new Error('Role not found');
             rolePermission.role = role;
         }
-        if (updateRolePermissionDto.permissionId) {
-            const permission = await this.permissionRepository.findOneBy({ id: updateRolePermissionDto.permissionId });
+        if ((updateRolePermissionDto as any).permissionId) {
+            const permission = await this.permissionRepository.findOneBy({
+                id: (updateRolePermissionDto as any).permissionId,
+            });
             if (!permission) throw new Error('Permission not found');
             rolePermission.permission = permission;
         }
         return this.rolePermissionRepository.save(rolePermission);
-    }
-
-    async remove(id: number): Promise<DeleteRolePermissionDto> {
-        await this.rolePermissionRepository.delete(id);
-        return { id };
     }
 }

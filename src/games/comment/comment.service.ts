@@ -7,8 +7,6 @@ import { User } from '../../auth/entities/user.entity';
 import { Game } from '../entities/game.entity';
 import { CreateCommentDto } from './dto/create-comment-dto';
 import { UpdateCommentDto } from './dto/update-comment-dto';
-import { ReadCommentDto } from './dto/read-comment-dto';
-import { DeleteCommentDto } from './dto/delete-comment-dto';
 
 @Injectable()
 export class CommentService {
@@ -21,15 +19,15 @@ export class CommentService {
         private readonly gameRepository: Repository<Game>,
     ) {}
 
-    findAll(): Promise<ReadCommentDto[]> {
+    findAll(): Promise<Comment[]> {
         return this.commentRepository.find({ relations: ['user', 'game'] });
     }
 
-    findById(id: number): Promise<ReadCommentDto> {
+    findById(id: number): Promise<Comment> {
         return this.commentRepository.findOneOrFail({ where: { id }, relations: ['user', 'game'] });
     }
 
-    async create(createCommentDto: CreateCommentDto): Promise<ReadCommentDto> {
+    async create(createCommentDto: CreateCommentDto): Promise<CreateCommentDto> {
         const user = await this.userRepository.findOneBy({ id: createCommentDto.userId });
         const game = await this.gameRepository.findOneBy({ id: createCommentDto.gameId });
         if (!user || !game) {
@@ -43,7 +41,7 @@ export class CommentService {
         return this.commentRepository.save(newComment);
     }
 
-    async update(id: number, updateCommentDto: UpdateCommentDto): Promise<ReadCommentDto> {
+    async update(id: number, updateCommentDto: UpdateCommentDto): Promise<CreateCommentDto> {
         const comment = await this.findById(id);
         if (updateCommentDto.userId) {
             const user = await this.userRepository.findOneBy({ id: updateCommentDto.userId });
@@ -57,10 +55,5 @@ export class CommentService {
         }
         Object.assign(comment, updateCommentDto);
         return this.commentRepository.save(comment);
-    }
-
-    async remove(id: number): Promise<DeleteCommentDto> {
-        await this.commentRepository.delete(id);
-        return { id };
     }
 }

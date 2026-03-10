@@ -6,8 +6,6 @@ import { Permission } from '../entities/permission.entity';
 
 import { CreatePermissionDto } from './dto/create-permission-dto';
 import { UpdatePermissionDto } from './dto/update-permission-dto';
-import { ReadPermissionDto } from './dto/read-permission-dto';
-import { DeletePermissionDto } from './dto/delete-permission-dto';
 
 @Injectable()
 export class PermissionService {
@@ -16,26 +14,21 @@ export class PermissionService {
         private readonly permissionRepository: Repository<Permission>,
     ) {}
 
-    findAll(): Promise<ReadPermissionDto[]> {
+    findAll(): Promise<Permission[]> {
         return this.permissionRepository.find();
     }
 
-    findById(id: number): Promise<ReadPermissionDto> {
+    findById(id: number): Promise<Permission> {
         return this.permissionRepository.findOneOrFail({ where: { id } });
     }
 
-    async create(createPermissionDto: CreatePermissionDto): Promise<ReadPermissionDto> {
+    async create(createPermissionDto: CreatePermissionDto): Promise<Permission> {
         const newPermission = this.permissionRepository.create(createPermissionDto);
         return this.permissionRepository.save(newPermission);
     }
 
-    async update(id: number, updatePermissionDto: UpdatePermissionDto): Promise<ReadPermissionDto> {
+    async update(id: number, updatePermissionDto: UpdatePermissionDto): Promise<Permission> {
         await this.permissionRepository.update(id, updatePermissionDto);
         return this.permissionRepository.findOneOrFail({ where: { id } });
-    }
-
-    async remove(id: number): Promise<DeletePermissionDto> {
-        await this.permissionRepository.delete(id);
-        return { id };
     }
 }

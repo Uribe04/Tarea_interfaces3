@@ -6,8 +6,6 @@ import { Game } from '../entities/game.entity';
 import { User } from '../../auth/entities/user.entity';
 import { CreateGameDto } from './dto/create-game-dto';
 import { UpdateGameDto } from './dto/update-game-dto';
-import { ReadGameDto } from './dto/read-game-dto';
-import { DeleteGameDto } from './dto/delete-game-dto';
 
 @Injectable()
 export class GameService {
@@ -18,15 +16,15 @@ export class GameService {
         private readonly userRepository: Repository<User>,
     ) {}
 
-    findAll(): Promise<ReadGameDto[]> {
+    findAll(): Promise<Game[]> {
         return this.gameRepository.find({ relations: ['createdBy'] });
     }
 
-    findById(id: number): Promise<ReadGameDto> {
+    findById(id: number): Promise<Game> {
         return this.gameRepository.findOneOrFail({ where: { id }, relations: ['createdBy'] });
     }
 
-    async create(createGameDto: CreateGameDto): Promise<ReadGameDto> {
+    async create(createGameDto: CreateGameDto): Promise<CreateGameDto> {
         const createdBy = await this.userRepository.findOneBy({ id: createGameDto.createdById });
         if (!createdBy) {
             throw new Error('User not found');
@@ -38,7 +36,7 @@ export class GameService {
         return this.gameRepository.save(newGame);
     }
 
-    async update(id: number, updateGameDto: UpdateGameDto): Promise<ReadGameDto> {
+    async update(id: number, updateGameDto: UpdateGameDto): Promise<CreateGameDto> {
         const game = await this.findById(id);
         if (updateGameDto.createdById) {
             const createdBy = await this.userRepository.findOneBy({ id: updateGameDto.createdById });
@@ -47,10 +45,5 @@ export class GameService {
         }
         Object.assign(game, updateGameDto);
         return this.gameRepository.save(game);
-    }
-
-    async remove(id: number): Promise<DeleteGameDto> {
-        await this.gameRepository.delete(id);
-        return { id };
     }
 }
